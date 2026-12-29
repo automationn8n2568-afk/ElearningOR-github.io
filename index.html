@@ -232,9 +232,7 @@
     .content-desc { margin: 0 0 14px; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
 
     .media-panel { background: #fff; border: 1px solid var(--border-strong); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
-    .media-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .url-input { flex: 1; min-width: 210px; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.82rem; }
-    .embed-frame { width: 100%; height: 400px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; }
+    .embed-frame { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; }
 
     .video-wrap { position: relative; width: 100%; padding-top: 56.25%; border-radius: 12px; overflow: hidden; background: #0f172a; }
     .video-wrap iframe, .video-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0f172a; }
@@ -423,7 +421,7 @@
       <svg width="38" height="38"><use href="#icon-skh-hospital"></use></svg>
       <div>
         <strong>กลุ่มงานการพยาบาลผู้ป่วยผ่าตัด โรงพยาบาลสมุทรสาคร</strong><br>
-        <span class="or-footer-sub">เชื่อมต่อ Google Sheets (6 แท็บ) · ต้องได้รับการอนุมัติ (Approved) ก่อนเข้าใช้งาน</span>
+        <span class="or-footer-sub">เชื่อมต่อ Google Sheets (5 แท็บแสดงผล) · ต้องได้รับการอนุมัติ (Approved) ก่อนเข้าใช้งาน</span>
       </div>
     </div>
   </footer>
@@ -441,20 +439,19 @@
     </div>
   </div>
 
-  <!-- Database Modal -->
+  <!-- Database Modal (ตัดแท็บ 4. Questions ออกแล้ว) -->
   <div class="modal-backdrop" id="dbModal">
     <div class="db-modal">
       <div class="db-modal-header">
-        <strong>📊 Google Sheets Database (6 แท็บ)</strong>
+        <strong>📊 Google Sheets Database (5 แท็บ)</strong>
         <button class="nav-btn" onclick="closeDbModal()">✕ ปิด</button>
       </div>
       <div class="db-tabs">
         <button class="db-tab active" data-sheet="users" onclick="renderDbTable('users', this)">1. Users</button>
         <button class="db-tab" data-sheet="courses" onclick="renderDbTable('courses', this)">2. Courses</button>
         <button class="db-tab" data-sheet="progress" onclick="renderDbTable('progress', this)">3. Progress</button>
-        <button class="db-tab" data-sheet="questions" onclick="renderDbTable('questions', this)">4. Questions</button>
-        <button class="db-tab" data-sheet="quiz_logs" onclick="renderDbTable('quiz_logs', this)">5. Quiz_Logs</button>
-        <button class="db-tab" data-sheet="certificates" onclick="renderDbTable('certificates', this)">6. Certificates</button>
+        <button class="db-tab" data-sheet="quiz_logs" onclick="renderDbTable('quiz_logs', this)">4. Quiz_Logs</button>
+        <button class="db-tab" data-sheet="certificates" onclick="renderDbTable('certificates', this)">5. Certificates</button>
       </div>
       <div class="db-table-wrap" id="dbTableWrap"></div>
     </div>
@@ -467,9 +464,20 @@
     const PASSING_THRESHOLD = 80;
     const DEFAULT_MIN_WATCH_SECONDS = 30;
     const DEPARTMENTS = [
-      "ทั้งหมด", "Urology", "General Surgery", "Vascular Surgery",
-      "Orthopedics", "Neurosurgery", "CVT", "ENT",
-      "Ophthalmology", "OB-GYN", "Pediatric Surgery", "Plastic Surgery"
+      "ทั้งหมด",
+      "เรียนรู้ห้องผ่าตัด รพ.สมุทรสาคร",
+      "วิชาพื้นฐานงานห้องผ่าตัด",
+      "Urology",
+      "General Surgery",
+      "Vascular Surgery",
+      "Orthopedics",
+      "Neurosurgery",
+      "CVT",
+      "ENT",
+      "Ophthalmology",
+      "OB-GYN",
+      "Pediatric Surgery",
+      "Plastic Surgery"
     ];
 
     // เริ่มต้นเป็นค่าว่าง ไม่ฝังเนื้อหาบทเรียนไว้ใน HTML เพื่อความปลอดภัย
@@ -704,7 +712,7 @@
         renderDeptPills();
         filterOperations();
         updateCourseUI();
-        if (notify) showToast("อัปเดตข้อมูลจาก Google Sheets (6 แท็บ) แล้ว", "success");
+        if (notify) showToast("อัปเดตข้อมูลจาก Google Sheets แล้ว", "success");
       } catch (_) {}
     }
 
@@ -923,17 +931,6 @@
       renderStepContent();
     }
 
-    async function saveCourseMedia() {
-      if (!isAuthorized() || !currentCourse) return;
-      const pdfUrl = document.getElementById("pdfUrlInput").value.trim();
-      const videoUrl = document.getElementById("videoUrlInput").value.trim();
-      currentCourse.pdf_url = pdfUrl;
-      currentCourse.video_url = videoUrl;
-      const res = await postToSheets({ action: "update_course_media", course_id: currentCourse.course_id, pdf_url: pdfUrl, video_url: videoUrl });
-      showToast(res && res.ok ? "บันทึกลิงก์ PDF & วิดีโอลง Google Sheets แล้ว" : "อัปเดตในหน้าจอแล้ว", "success");
-      renderStepContent();
-    }
-
     function renderQuizBox(quizType, title, btnText, onSubmitName) {
       const qs = getQuestionsFor(currentCourse.course_id, quizType);
       if (!qs.length) {
@@ -973,12 +970,7 @@
           <h3>1. บทนำ &amp; เอกสาร PDF</h3>
           <p class="content-desc">${escapeHtml(currentCourse.description || "")}</p>
           <div class="media-panel">
-            <div class="media-toolbar">
-              <input type="url" class="url-input" id="pdfUrlInput" value="${escapeHtml(currentCourse.pdf_url || "")}" placeholder="ลิงก์ PDF จาก Google Drive..." />
-              <input type="url" class="url-input" id="videoUrlInput" value="${escapeHtml(currentCourse.video_url || "")}" placeholder="ลิงก์วิดีโอ Google Drive / YouTube / MP4..." />
-              <button type="button" class="btn-sm" onclick="saveCourseMedia()">💾 บันทึกลิงก์</button>
-            </div>
-            ${pdfEmbed ? `<iframe class="embed-frame" src="${escapeHtml(pdfEmbed)}" title="เอกสาร PDF"></iframe>` : `<div class="empty-media">ยังไม่มีลิงก์ PDF</div>`}
+            ${pdfEmbed ? `<iframe class="embed-frame" src="${escapeHtml(pdfEmbed)}" title="เอกสาร PDF"></iframe>` : `<div class="empty-media">ยังไม่มีเอกสาร PDF สำหรับบทเรียนนี้</div>`}
           </div>
           <button class="action-btn" onclick="completeIntro()">บันทึกการอ่านบทนำ → ไป Pre-test</button>
         `;
@@ -992,15 +984,15 @@
         const currentSaved = watchSecondsByCourse[currentCourse.course_id] || 0;
         const vid = parseVideoSource(currentCourse.video_url, currentSaved < minSec ? currentSaved : 0);
 
-        let playerHtml = `<div class="empty-media">ยังไม่มีลิงก์วิดีโอในคอลัมน์ video_url</div>`;
+        let playerHtml = `<div class="empty-media">ยังไม่มีวิดีโอสาธิตสำหรับบทเรียนนี้</div>`;
         let fallbackHtml = "";
 
         if (vid.type === "youtube" || vid.type === "gdrive" || vid.type === "iframe") {
           playerHtml = `<div class="video-wrap"><iframe src="${escapeHtml(vid.src)}" title="วิดีโอสาธิต" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
           if (vid.type === "gdrive") {
             fallbackHtml = `<div class="timer-note">วิดีโอจาก <strong>Google Drive</strong>: ระบบจำเวลาดูสะสมให้ต่อเนื่องครับ</div>`;
-          } else if (vid.type === "youtube" && vid.watchUrl) {
-            fallbackHtml = `<div class="timer-note">หาก YouTube แสดง <strong>Error 153</strong> สามารถกดปุ่ม <strong>↗ เปิดดูบน YouTube</strong> ด้านล่างได้ครับ</div>`;
+          } else if (vid.type === "youtube") {
+            fallbackHtml = `<div class="timer-note">หากวิดีโอไม่สามารถเล่นได้ กรุณาแจ้งผู้ดูแลระบบเพื่อตรวจสอบการตั้งค่าสิทธิ์</div>`;
           }
         } else if (vid.type === "mp4") {
           playerHtml = `<div class="video-wrap"><video id="nativeVideoPlayer" controls playsinline src="${escapeHtml(vid.src)}"></video></div>`;
@@ -1009,10 +1001,9 @@
         const resumeBadgeHtml = (!st.video_done && currentSaved > 0)
           ? `<div class="resume-badge">⏱️ จำจุดดูล่าสุดไว้ที่ <strong>${formatDuration(currentSaved)}</strong> — กำลังนับเวลาต่อจากจุดเดิม</div>`
           : "";
-        const openLinkLabel = vid.type === "gdrive" ? "↗ เปิดดูบน Google Drive" : (vid.type === "youtube" ? "↗ เปิดดูบน YouTube" : "↗ เปิดวิดีโอต้นฉบับ");
 
         box.innerHTML = `
-          <h3>3. วิดีโอสาธิต (จาก Google Sheets)</h3>
+          <h3>3. วิดีโอสาธิต</h3>
           <div class="media-panel">
             ${playerHtml}
             ${resumeBadgeHtml}
@@ -1020,7 +1011,6 @@
               <span class="timer-badge" id="watchTimerBadge">เวลาดูสะสม: ${formatDuration(currentSaved)} / เป้าหมาย ${formatDuration(minSec)}</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 ${!st.video_done && currentSaved > 0 ? `<button type="button" class="btn-sm outline" onclick="resetWatchProgress('${escapeHtml(currentCourse.course_id)}')">↺ เริ่มนับใหม่</button>` : ""}
-                ${vid.watchUrl ? `<a class="btn-sm outline" href="${escapeHtml(vid.watchUrl)}" target="_blank" rel="noopener noreferrer" onclick="startWatchTimer('${escapeHtml(currentCourse.course_id)}')">${openLinkLabel}</a>` : ""}
               </div>
               <div class="timer-progress-wrap"><div class="timer-progress-fill" id="watchProgressFill"></div></div>
             </div>
@@ -1165,7 +1155,8 @@
     function renderDbTable(sheet, btnEl) {
       dbCurrentSheet = sheet;
       document.querySelectorAll(".db-tab").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.sheet === sheet));
-      const map = { users: DB_USERS, courses: DB_COURSES, progress: DB_PROGRESS, questions: DB_QUESTIONS, quiz_logs: DB_QUIZ_LOGS, certificates: DB_CERTIFICATES };
+      // ตัดแท็บ questions ออกจากการแสดงผลตาราง
+      const map = { users: DB_USERS, courses: DB_COURSES, progress: DB_PROGRESS, quiz_logs: DB_QUIZ_LOGS, certificates: DB_CERTIFICATES };
       const rows = map[sheet] || [];
       const wrap = document.getElementById("dbTableWrap");
       if (!rows.length) {
